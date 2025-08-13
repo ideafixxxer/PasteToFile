@@ -115,7 +115,8 @@ namespace PasteToFile
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            FileNameTextBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), FileNameTextBox.Text);
+            var fileName = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+            FileNameTextBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), fileName);
         }
     }
 }

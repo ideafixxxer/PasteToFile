@@ -1,25 +1,28 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
+using System.Reflection;
 
 namespace PasteToFile.Savers
 {
     static class FileSavers
     {
-        public static IFileSaver TextFileSaver { get; } = new TextFileSaver();
-        public static IFileSaver CsvFileSaver { get; } = new CsvFileSaver();
-        public static IFileSaver HtmlFileSaver { get; } = new HtmlFileSaver();
-        public static IFileSaver JpegFileSaver { get; } = new JpegFileSaver();
-        public static IFileSaver PngFileSaver { get; } = new PngFileSaver();
+        private static readonly IDictionary<string, IFileSaver> AllSavers = new SortedDictionary<string, IFileSaver>();
 
-        private static readonly IDictionary<string, IFileSaver> AllSavers = new SortedDictionary<string, IFileSaver>()
+        static FileSavers()
         {
-            { TextFileSaver.Name, TextFileSaver },
-            { CsvFileSaver.Name, CsvFileSaver },
-            { HtmlFileSaver.Name, HtmlFileSaver },
-            { JpegFileSaver.Name, JpegFileSaver },
-            { PngFileSaver.Name, PngFileSaver },
-        };
+            var saverTypes = Assembly.GetExecutingAssembly().GetTypes()
+                .Where(t => t.IsClass && !t.IsAbstract && typeof(IFileSaver).IsAssignableFrom(t));
+
+            foreach (var type in saverTypes)
+            {
+                var saver = (IFileSaver)Activator.CreateInstance(type);
+                if (saver != null)
+                {
+                    AllSavers.Add(saver.Name, saver);
+                }
+            }
+        }
 
         public static IFileSaver ByName(string name)
         {
